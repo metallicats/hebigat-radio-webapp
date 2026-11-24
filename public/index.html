@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Hebigat Radio — The Philippines' First &amp; Only Lossless Stream</title>
+  <meta name="description" content="Hebigat Radio — Pure 90s Alt-Rock, O.P.M, Rock, Pop, New Wave &amp; Dance in 100% lossless CD-quality FLAC sound. Live from Studio 18, Dublin, Ireland." />
+  <meta name="theme-color" content="#f3efe6" id="metaThemeColor" />
+  <meta property="og:title" content="Hebigat Radio — 100% Lossless Hi-Fi" />
+  <meta property="og:description" content="Pure 90s Alt-Rock, O.P.M, Rock, Pop, New Wave &amp; Dance in studio CD-quality sound." />
+  <meta property="og:image" content="/images/hero-banner.jpg" />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/jpeg" href="/images/station-emblem.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..900;1,9..144,400..700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- Subtle Ambient Album Tint Layer -->
+  <div class="ambient-wash" aria-hidden="true">
+    <div class="ambient-wash-inner" id="ambientLayer"></div>
+  </div>
+
+  <!-- Editorial Zine Masthead -->
+  <header class="masthead" id="top">
+    <div class="container masthead-top">
+      <div class="masthead-edition mono">
+        <span class="sun-star" aria-hidden="true">☀</span>
+        <span>EST. DUBLIN · STUDIO 18</span>
+        <span class="sep">/</span>
+        <span id="liveContextStrip">LOADING BROADCAST…</span>
+      </div>
+
+      <div class="masthead-utils">
+        <span class="live-clock-pill mono" id="headerClock" title="Dublin Station Time">--:-- -- DUB</span>
+        <button type="button" class="util-btn mono" id="appearanceBtn" title="Change theme &amp; clock settings">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/>
+            <circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/>
+            <circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/>
+            <circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/>
+          </svg>
+          <span>THEME</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="container masthead-main">
+      <a href="#top" class="brand-lockup">
+        <img src="/images/station-emblem.jpg" alt="Hebigat Radio Emblem" class="brand-emblem" />
+        <div>
+          <div class="brand-title">HEBIGAT RADIO</div>
+          <div class="brand-tagline mono">THE PHILIPPINES' FIRST &amp; ONLY LOSSLESS STREAM</div>
+        </div>
+      </a>
+
+      <nav class="main-nav mono" aria-label="Section links">
+        <a href="#stage">ON AIR</a>
+        <a href="#request-desk">REQUEST</a>
+        <a href="#schedule-desk">SCHEDULE</a>
+        <a href="#spin-log">SPIN LOG</a>
+        <a href="#studio-18">STUDIO 18</a>
+      </nav>
+
+      <button type="button" class="masthead-tune-btn mono" id="mastheadTuneBtn">
+        <span class="live-dot" id="mastheadDot"></span>
+        <span id="mastheadTuneLabel">TUNE IN · FLAC</span>
+      </button>
+    </div>
+
+    <!-- Live Show Ticker Bar -->
+    <div class="show-ticker-bar">
+      <div class="container ticker-inner mono">
+        <div class="ticker-left">
+          <span class="on-air-tag" id="onAirTag">ON AIR</span>
+          <a href="#schedule-desk" class="ticker-show" id="topbarShowName">ALL HITS - ALL DAY</a>
+          <span class="ticker-dj" id="topbarDjName">WITH MARIANNE</span>
+        </div>
+        <div class="ticker-right ticker-apps">
+          <a href="/android" class="ticker-app-link primary">ANDROID APP ↗</a>
+          <span class="sep">·</span>
+          <a href="/ios" class="ticker-app-link">iOS APP <span class="soon-pill">SOON</span></a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-main">
+    <!-- SECTION 1: HERO TURNTABLE & LINER NOTES STAGE -->
+    <section class="hero-stage" id="stage">
+      <div class="container hero-grid">
+        <!-- Left: Tactile Vinyl Sleeve + Audio Console -->
+        <div class="turntable-col">
+          <div class="vinyl-stage" id="vinylStage">
+            <!-- Spinning Vinyl Record peeking from sleeve -->
+            <div class="vinyl-disc" id="vinylDisc" aria-hidden="true">
+              <div class="vinyl-grooves"></div>
+              <div class="vinyl-label">
+                <img src="/images/station-emblem.jpg" alt="" />
+              </div>
+              <div class="vinyl-spindle"></div>
+            </div>
+
+            <!-- Live Album Cover Sleeve -->
+            <button type="button" class="album-sleeve" id="coverBtn" title="Click to enlarge cover art">
+              <img src="/images/station-emblem.jpg" alt="Current track album cover" id="coverImg" crossorigin="anonymous" />
+              <span class="sleeve-sticker mono" id="sleeveSticker">LOSSLESS HI-FI</span>
+              <span class="sleeve-zoom mono">⤢</span>
+            </button>
+          </div>
+
+          <!-- Compact Tactile Audio Console -->
+          <div class="audio-console">
+            <div class="console-top">
+              <button type="button" class="play-toggle-btn" id="powerBtn" aria-label="Play or stop live radio">
+                <span class="play-icon-play" id="iconPlay">▶</span>
+                <span class="play-icon-stop" id="iconStop" hidden>■</span>
+              </button>
+
+              <div class="console-status">
+                <div class="console-signal mono">
+                  <span id="signalState">STANDBY · CLICK TO TUNE IN</span>
+                </div>
+                <div class="console-time mono" id="npTimeDisplay">0:00 / 0:00</div>
+              </div>
+
+              <div class="quality-pills mono" role="group" aria-label="Stream format">
+                <button type="button" class="q-pill active" data-format="flac" id="btnFlac">FLAC</button>
+                <button type="button" class="q-pill" data-format="mp3" id="btnMp3">MP3</button>
+              </div>
+            </div>
+
+            <!-- Live Track Progress Waveform -->
+            <div class="console-waveform" id="waveformBars" aria-label="Track progress waveform"></div>
+
+            <!-- Volume & Quick Stream Actions -->
+            <div class="console-bottom">
+              <div class="vol-control">
+                <button type="button" class="vol-mute-btn mono" id="muteBtn" aria-label="Mute or unmute">VOL</button>
+                <input type="range" id="volumeInput" min="0" max="1" step="0.01" value="0.85" aria-label="Volume slider" />
+                <span class="vol-pct mono" id="volPct">85%</span>
+              </div>
+
+              <div class="direct-mounts mono">
+                <a href="/stream.flac" target="_blank" rel="noopener">stream.flac</a>
+                <span>·</span>
+                <a href="/stream.mp3" target="_blank" rel="noopener">stream.mp3</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Editorial Liner Notes & Live Lyric Sheet -->
+        <div class="liner-col">
+          <div class="liner-header">
+            <div class="liner-eyebrow mono">
+              <span class="eyebrow-dot"></span>
+              <span>NOW SPINNING ON HEBIGAT RADIO</span>
+            </div>
+
+            <div class="liner-actions">
+              <button type="button" class="stamp-btn mono" id="likeBtn" title="Like this track">
+                <span id="likeHeart">♡</span>
+                <span>LIKE</span>
+                <span id="likeCount" hidden>0</span>
+              </button>
+
+              <div class="offset-wrap">
+                <button type="button" class="stamp-btn mono" id="lyricsOffsetBtn" title="Adjust lyrics sync">
+                  <span>SYNC</span>
+                </button>
+                <div class="offset-popover" id="offsetPopover" hidden>
+                  <div class="mono muted-sm" style="margin-bottom:8px;">LYRICS TIMING OFFSET</div>
+                  <div class="offset-row">
+                    <button type="button" id="offsetMinus">−0.25s</button>
+                    <span class="mono" id="offsetVal">0.00s</span>
+                    <button type="button" id="offsetPlus">+0.25s</button>
+                  </div>
+                  <button type="button" class="offset-reset" id="offsetReset">Reset to 0.00s</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <h1 class="hero-track-title" id="trackTitle">Tuning into Studio 18…</h1>
+
+          <div class="hero-track-meta">
+            <span class="meta-artist" id="trackArtist">Hebigat Radio</span>
+            <span class="meta-sep" id="albumSep">·</span>
+            <span class="meta-album" id="trackAlbum">Dublin, Ireland</span>
+            <span class="meta-sep" id="yearSep" hidden>·</span>
+            <span class="meta-year mono" id="trackYear" hidden></span>
+          </div>
+
+          <div class="stamp-tags mono" id="trackTagsWrap"></div>
+
+          <!-- Live AI DJ Booth Quote Ribbon -->
+          <div class="dj-ribbon" id="djRibbon">
+            <span class="dj-ribbon-label mono">BOOTH MIC</span>
+            <p class="dj-ribbon-quote" id="boothQuoteText">“Pure 90s Alt-Rock, O.P.M., Rock, Pop, New Wave &amp; Dance in studio CD-quality FLAC.”</p>
+          </div>
+
+          <!-- Editorial Synced Lyric Sheet -->
+          <div class="lyric-sheet">
+            <div class="lyric-sheet-head mono">
+              <div class="sheet-tabs">
+                <button type="button" class="sheet-tab active" id="tabLyrics">SYNCED LYRICS</button>
+                <button type="button" class="sheet-tab" id="tabUpNext">UP NEXT</button>
+              </div>
+              <span class="sheet-status" id="lyricsStatusTag">LIVE SYNC</span>
+            </div>
+
+            <div class="lyric-viewport" id="lyricsStage">
+              <div class="lyrics-scroll" id="lyricsScroll">
+                <div class="lyric-empty">Waiting for synced lyrics from Subwave…</div>
+              </div>
+            </div>
+
+            <div class="upnext-inline-panel" id="upNextInline" hidden></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: THE SIGNAL DESK (REQUESTS, SCHEDULE, SPIN LOG & BOOTH) -->
+    <section class="signal-desk">
+      <div class="container desk-grid">
+        <!-- Column 1: Cassette J-Card Request Slip -->
+        <article class="desk-card request-card" id="request-desk">
+          <div class="card-head">
+            <div>
+              <div class="card-kicker mono vermilion">● LINE OPEN · STUDIO 18</div>
+              <h2>Request a Track</h2>
+            </div>
+            <span class="cassette-badge mono">C-90</span>
+          </div>
+
+          <form id="requestForm" class="jcard-form">
+            <div class="jcard-paper">
+              <div class="jcard-spine mono">SIDE A · LISTENER DEDICATION SLIP</div>
+              <textarea
+                id="reqText"
+                rows="3"
+                maxlength="280"
+                placeholder="Ask the AI DJ for a 90s alt-rock anthem, an OPM classic, or a late-night vibe…"
+                required
+              ></textarea>
+              <input
+                type="text"
+                id="reqName"
+                maxlength="60"
+                placeholder="— signed, your name / city (optional)"
+                class="jcard-sig mono"
+              />
+            </div>
+
+            <div class="wire-label mono">QUICK PROMPTS ON THE WIRE</div>
+            <div class="wire-chips" id="wireChips"></div>
+
+            <button type="submit" class="btn-vermilion mono" id="reqSubmitBtn">
+              <span>SEND TO THE BOOTH</span>
+              <span>↗</span>
+            </button>
+            <div class="req-status-box" id="reqStatusBox" hidden></div>
+          </form>
+        </article>
+
+        <!-- Column 2: Broadcast Schedule Guide -->
+        <article class="desk-card schedule-card" id="schedule-desk">
+          <div class="card-head">
+            <div>
+              <div class="card-kicker mono">BROADCAST GUIDE · DUBLIN</div>
+              <h2>Station Schedule</h2>
+            </div>
+            <div class="sched-clock-badge mono" id="schedClock">--:-- --</div>
+          </div>
+
+          <div class="day-tabs mono" id="schedDayTabs" role="tablist"></div>
+
+          <div id="schedOnNowWrap"></div>
+
+          <div class="sched-list" id="schedList">
+            <div class="muted-copy">Loading Subwave schedule…</div>
+          </div>
+        </article>
+
+        <!-- Column 3: Spin Log & DJ Booth Wire -->
+        <article class="desk-card spinlog-card" id="spin-log">
+          <div class="card-head">
+            <div>
+              <div class="card-kicker mono">LIVE TELEMETRY</div>
+              <h2>Spin Log &amp; Booth</h2>
+            </div>
+            <div class="seg-tabs mono" role="tablist">
+              <button type="button" class="seg-btn active" data-log-tab="history">PLAYED</button>
+              <button type="button" class="seg-btn" data-log-tab="booth">BOOTH</button>
+            </div>
+          </div>
+
+          <div class="log-panel" id="panelPlayed">
+            <div class="sub-kicker mono">UP NEXT</div>
+            <div id="timelineUpNext"></div>
+            <div class="sub-kicker mono" style="margin-top: 16px;">RECENTLY SPUN</div>
+            <div id="timelinePlayed"></div>
+          </div>
+
+          <div class="log-panel" id="panelBooth" hidden>
+            <div class="booth-filters mono">
+              <button type="button" class="bf-btn active" data-booth-filter="all">ALL</button>
+              <button type="button" class="bf-btn" data-booth-filter="dj">DJ</button>
+              <button type="button" class="bf-btn" data-booth-filter="tracks">TRACKS</button>
+            </div>
+            <div id="boothFeedList"></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- SECTION 3: STUDIO 18 HERITAGE & SOCIALS (WITH FACEBOOK-BASED ARTWORK) -->
+    <section class="heritage-section" id="studio-18">
+      <div class="container heritage-card">
+        <div class="heritage-art">
+          <img src="/images/hero-banner.jpg" alt="Hebigat Radio neon studio artwork" class="heritage-banner" />
+          <div class="heritage-caption mono">HEBIGAT RADIO · 100% LOSSLESS HI-FI · 90S ALT-ROCK · O.P.M. · NEW WAVE · DANCE</div>
+        </div>
+
+        <div class="heritage-copy">
+          <div class="card-kicker mono vermilion">STUDIO 18 · DUBLIN, IRELAND · ALWAYS OPEN</div>
+          <h2>Pinoy Alt-Rock Spirit. Studio CD-Quality Signal.</h2>
+          <p>
+            Honoring the golden era of '90s alternative, OPM, rock, pop, new wave, and dance — streaming bit-accurate
+            <strong>FLAC lossless audio</strong> 24/7 with our live AI DJs and daily chart countdowns.
+          </p>
+          <div class="heritage-links mono">
+            <a href="https://www.facebook.com/hebigatradio" target="_blank" rel="noopener" class="link-pill">FACEBOOK ↗</a>
+            <a href="https://www.instagram.com/hebigatradio" target="_blank" rel="noopener" class="link-pill">INSTAGRAM @HEBIGATRADIO ↗</a>
+            <a href="https://github.com/metallicats/HebigatRadio-Player/blob/main/PRIVACY.md" target="_blank" rel="noopener" class="link-pill muted">PRIVACY POLICY</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer mono">
+    <div class="container footer-inner">
+      <span>HEBIGAT RADIO · RADIO.HEBIGAT.COM</span>
+      <span>POWERED BY SUBWAVE · STUDIO 18 DUBLIN</span>
+    </div>
+  </footer>
+
+  <!-- Appearance & Theme Modal -->
+  <div class="modal-backdrop" id="appearanceModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="appearanceTitle">
+      <div class="modal-head">
+        <span class="mono" id="appearanceTitle">APPEARANCE &amp; CLOCK</span>
+        <button type="button" class="modal-close" id="closeAppearanceBtn" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-label-row mono">
+          <span>COLOR THEME</span>
+          <span class="vermilion">● DEFAULT: CLASSIC LIGHT</span>
+        </div>
+        <div class="theme-swatches" id="themeSwatches"></div>
+        <div class="theme-desc mono" id="themeDesc"></div>
+
+        <div class="modal-label-row mono" style="margin-top: 20px;">
+          <span>SCHEDULE CLOCK</span>
+        </div>
+        <div class="two-col-choices">
+          <button type="button" class="choice-box active" id="timeStationBtn">
+            <div class="choice-title mono">● STATION TIME</div>
+            <div class="choice-sub">Dublin, Ireland (matches DJ)</div>
+          </button>
+          <button type="button" class="choice-box" id="timeLocalBtn">
+            <div class="choice-title mono">○ MY LOCAL TIME</div>
+            <div class="choice-sub">Your device's timezone</div>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Enlarge Album Cover Lightbox -->
+  <div class="modal-backdrop" id="lightboxModal" hidden>
+    <div class="lightbox-card" role="dialog" aria-modal="true" aria-label="Album Cover">
+      <button type="button" class="lightbox-close" id="closeLightboxBtn" aria-label="Close">✕</button>
+      <img src="/images/station-emblem.jpg" alt="Enlarged cover art" id="lightboxImg" />
+      <div class="lightbox-caption mono" id="lightboxCaption">Hebigat Radio</div>
+    </div>
+  </div>
+
+  <audio id="radioAudio" preload="none" crossorigin="anonymous"></audio>
+  <script src="/app.js"></script>
+</body>
+</html>
