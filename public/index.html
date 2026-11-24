@@ -92,26 +92,29 @@
       <div class="container hero-grid">
         <!-- Left: Tactile Vinyl Sleeve + Audio Console -->
         <div class="turntable-col">
-          <div class="vinyl-stage" id="vinylStage">
-            <!-- Spinning Vinyl Record peeking from sleeve -->
-            <div class="vinyl-disc" id="vinylDisc" aria-hidden="true">
-              <div class="vinyl-grooves"></div>
-              <div class="vinyl-label">
-                <img src="/images/station-emblem.jpg" alt="" />
+          <div id="player-wrapper" class="player-card-container">
+            <div class="vinyl-stage-clip">
+              <div class="vinyl-stage" id="vinylStage">
+                <!-- Spinning Vinyl Record peeking from sleeve -->
+                <div class="vinyl-disc" id="vinylDisc" aria-hidden="true">
+                  <div class="vinyl-grooves"></div>
+                  <div class="vinyl-label">
+                    <img src="/images/station-emblem.jpg" alt="" />
+                  </div>
+                  <div class="vinyl-spindle"></div>
+                </div>
+
+                <!-- Live Album Cover Sleeve -->
+                <button type="button" class="album-sleeve" id="coverBtn" title="Click to enlarge cover art">
+                  <img src="/images/station-emblem.jpg" alt="Current track album cover" id="coverImg" crossorigin="anonymous" />
+                  <span class="sleeve-sticker mono" id="sleeveSticker">LOSSLESS HI-FI</span>
+                  <span class="sleeve-zoom mono">⤢</span>
+                </button>
               </div>
-              <div class="vinyl-spindle"></div>
             </div>
 
-            <!-- Live Album Cover Sleeve -->
-            <button type="button" class="album-sleeve" id="coverBtn" title="Click to enlarge cover art">
-              <img src="/images/station-emblem.jpg" alt="Current track album cover" id="coverImg" crossorigin="anonymous" />
-              <span class="sleeve-sticker mono" id="sleeveSticker">LOSSLESS HI-FI</span>
-              <span class="sleeve-zoom mono">⤢</span>
-            </button>
-          </div>
-
-          <!-- Compact Tactile Audio Console -->
-          <div class="audio-console">
+            <!-- Compact Tactile Audio Console -->
+            <div class="audio-console">
             <div class="console-top">
               <button type="button" class="play-toggle-btn" id="powerBtn" aria-label="Play or stop live radio">
                 <span class="play-icon-play" id="iconPlay">▶</span>
@@ -148,6 +151,7 @@
                 <a href="/stream.mp3" target="_blank" rel="noopener">stream.mp3</a>
               </div>
             </div>
+          </div>
           </div>
         </div>
 
