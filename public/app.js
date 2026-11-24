@@ -114,10 +114,21 @@
     }
   ];
 
+  function isIOSWebKit() {
+    const ua = navigator.userAgent || "";
+    return (
+      /iPad|iPhone|iPod/.test(ua) ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)
+    );
+  }
+
+  const savedFormat = localStorage.getItem("hebigat-format");
+  const defaultFormat = isIOSWebKit() ? "mp3" : savedFormat || "flac";
+
   const state = {
     tunedIn: false,
     buffering: false,
-    format: localStorage.getItem("hebigat-format") || "flac",
+    format: defaultFormat,
     themeId: localStorage.getItem("hebigat-theme") || "classic-light",
     timeMode: localStorage.getItem("hebigat-time-mode") || "station",
     sheetTab: "lyrics",
@@ -927,8 +938,36 @@
     }, 3000);
   }
 
-  // Audio Playback
-  function updateStreamUI() {
+  // Audio Playback (iOS WebKit Safari/Chrome compatible)
+  let audioCtx = null;
+  let playAttemptId = 0;
+
+  function configureAudioSession() {
+    try {
+      if ("audioSession" in navigator) {
+        navigator.audioSession.type = "playback";
+      }
+    } catch {
+      // Ignore if browser restricts audioSession assignment
+    }
+  }
+
+  function unlockWebAudioSync() {
+    configureAudioSession();
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) {
+        if (!audioCtx) audioCtx = new AudioCtx();
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+      }
+    } catch {
+      // Ignore if AudioContext is unavailable
+    }
+  }
+
+  function updateStreamUI(customSignalText = null) {
     const isLive = state.tunedIn && !state.buffering;
     $("vinylStage").classList.toggle("spinning", isLive);
     $("powerBtn").classList.toggle("tuned", state.tunedIn);
@@ -939,6 +978,16 @@
     $("btnFlac").classList.toggle("active", state.format === "flac");
     $("btnMp3").classList.toggle("active", state.format === "mp3");
     $("sleeveSticker").textContent = state.format === "flac" ? "FLAC LOSSLESS" : "MP3 192 KBPS";
+
+    if ("mediaSession" in navigator) {
+      navigator.mediaSession.playbackState = isLive ? "playing" : "paused";
+    }
+
+    if (customSignalText) {
+      $("signalState").textContent = customSignalText;
+      $("mastheadTuneLabel").textContent = state.tunedIn ? "ON AIR · STOP" : `TUNE IN · ${state.format.toUpperCase()}`;
+      return;
+    }
 
     if (!state.tunedIn) {
       $("signalState").textContent = `STANDBY · ${state.format.toUpperCase()} READY`;
@@ -953,38 +1002,67 @@
     }
   }
 
-  async function startAudio() {
+  function fallbackToMp3(attemptId) {
+    if (attemptId !== playAttemptId || !state.tunedIn) return;
+    state.format = "mp3";
+    localStorage.setItem("hebigat-format", "mp3");
+    state.buffering = true;
+    updateStreamUI("SWITCHING TO MP3…");
+
+    audio.preload = "none";
+    audio.src = STREAMS.mp3();
+    const retryPromise = audio.play();
+    if (retryPromise && typeof retryPromise.then === "function") {
+      retryPromise
+        .then(() => {
+          if (attemptId !== playAttemptId || !state.tunedIn) return;
+          state.buffering = false;
+          updateStreamUI();
+        })
+        .catch(() => {
+          if (attemptId !== playAttemptId) return;
+          state.tunedIn = false;
+          state.buffering = false;
+          updateStreamUI("TAP PLAY FOR MP3 STREAM");
+        });
+    }
+  }
+
+  // Must remain synchronous so audio.play() executes directly inside the user tap/click gesture
+  function startAudio() {
+    unlockWebAudioSync();
+
+    const attemptId = ++playAttemptId;
     state.tunedIn = true;
     state.buffering = true;
     updateStreamUI();
 
+    audio.preload = "none";
     audio.src = STREAMS[state.format]();
-    try {
-      await audio.play();
-      state.buffering = false;
-      updateStreamUI();
-    } catch {
-      if (state.format === "flac") {
-        state.format = "mp3";
-        localStorage.setItem("hebigat-format", "mp3");
-        audio.src = STREAMS.mp3();
-        try {
-          await audio.play();
+
+    const playPromise = audio.play();
+    if (playPromise && typeof playPromise.then === "function") {
+      playPromise
+        .then(() => {
+          if (attemptId !== playAttemptId || !state.tunedIn) return;
           state.buffering = false;
           updateStreamUI();
-          return;
-        } catch {
-          // fall through
-        }
-      }
-      state.tunedIn = false;
-      state.buffering = false;
-      $("signalState").textContent = "STREAM OFFLINE";
-      updateStreamUI();
+        })
+        .catch(() => {
+          if (attemptId !== playAttemptId || !state.tunedIn) return;
+          if (state.format === "flac") {
+            fallbackToMp3(attemptId);
+          } else {
+            state.tunedIn = false;
+            state.buffering = false;
+            updateStreamUI("STREAM OFFLINE · TAP TO RETRY");
+          }
+        });
     }
   }
 
   function stopAudio() {
+    playAttemptId++;
     state.tunedIn = false;
     state.buffering = false;
     audio.pause();
@@ -1005,6 +1083,29 @@
     if (state.tunedIn) startAudio();
     else updateStreamUI();
   }
+
+  audio.addEventListener("playing", () => {
+    if (!state.tunedIn) return;
+    state.buffering = false;
+    updateStreamUI();
+  });
+
+  audio.addEventListener("waiting", () => {
+    if (!state.tunedIn) return;
+    state.buffering = true;
+    updateStreamUI();
+  });
+
+  audio.addEventListener("error", () => {
+    if (!state.tunedIn) return;
+    if (state.format === "flac") {
+      fallbackToMp3(playAttemptId);
+    } else {
+      state.tunedIn = false;
+      state.buffering = false;
+      updateStreamUI("STREAM INTERRUPTED · TAP TO RETRY");
+    }
+  });
 
   function updateVolumeUI() {
     const val = parseFloat($("volumeInput").value);
@@ -1191,6 +1292,7 @@
   }
 
   function init() {
+    configureAudioSession();
     initThemeSwatches();
     applyTheme(state.themeId);
     buildWaveform("hebigat-init");
