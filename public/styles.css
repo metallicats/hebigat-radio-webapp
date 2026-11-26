@@ -190,6 +190,17 @@ button, input, textarea {
   border-color: var(--ink);
 }
 
+#installPwaBtn {
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 700;
+}
+
+#installPwaBtn:hover {
+  background: var(--accent);
+  color: #fff;
+}
+
 .masthead-main {
   display: flex;
   align-items: center;

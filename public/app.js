@@ -1291,8 +1291,50 @@
     $("headerClock").textContent = state.timeMode === "station" ? `${t} DUB` : `${t} LOC`;
   }
 
+  // PWA Service Worker & Install Prompt
+  let deferredInstallPrompt = null;
+
+  function initPWA() {
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("/sw.js").catch(() => {});
+      });
+    }
+
+    const installBtn = $("installPwaBtn");
+    const isStandalone =
+      window.matchMedia("(display-mode: standalone)").matches ||
+      window.navigator.standalone === true;
+
+    if (installBtn && !isStandalone) {
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        installBtn.hidden = false;
+      });
+
+      installBtn.addEventListener("click", async () => {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        try {
+          await deferredInstallPrompt.userChoice;
+        } catch {
+          // ignore
+        }
+        deferredInstallPrompt = null;
+        installBtn.hidden = true;
+      });
+
+      window.addEventListener("appinstalled", () => {
+        deferredInstallPrompt = null;
+        installBtn.hidden = true;
+      });
+    }
+  }
+
   function init() {
     configureAudioSession();
+    initPWA();
     initThemeSwatches();
     applyTheme(state.themeId);
     buildWaveform("hebigat-init");
