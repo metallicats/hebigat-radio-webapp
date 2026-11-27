@@ -123,7 +123,7 @@
   }
 
   const savedFormat = localStorage.getItem("hebigat-format");
-  const defaultFormat = isIOSWebKit() ? "mp3" : savedFormat || "flac";
+  const defaultFormat = isIOSWebKit() ? "mp3" : savedFormat || "mp3";
 
   const state = {
     tunedIn: false,
