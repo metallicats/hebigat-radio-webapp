@@ -1,4 +1,4 @@
-const CACHE_NAME = "hebigat-radio-v2";
+const CACHE_NAME = "hebigat-radio-v3";
 const APP_SHELL = [
   "/",
   "/styles.css",
