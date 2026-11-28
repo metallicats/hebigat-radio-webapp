@@ -637,7 +637,7 @@
 
     const upHtml =
       up.length === 0
-        ? `<div class="muted-copy" style="padding:8px 0;">AI DJ is digging through the crates for the next track…</div>`
+        ? `<div class="muted-copy" style="padding:8px 0;">DJ is digging through the crates for the next track…</div>`
         : up
             .map(
               (t, idx) => `
@@ -899,7 +899,7 @@
 
       textEl.value = "";
       const reqId = data.id || data.requestId;
-      statusBox.innerHTML = `<div class="mono vermilion" style="margin-bottom:4px;">● RECEIVED BY STUDIO 18</div><div>${esc(data.message || "AI DJ is reading your dedication slip and pulling a record…")}</div>`;
+      statusBox.innerHTML = `<div class="mono vermilion" style="margin-bottom:4px;">● RECEIVED BY STUDIO 18</div><div>${esc(data.message || "DJ is reading your dedication slip and pulling a record…")}</div>`;
       btn.disabled = false;
 
       if (reqId) pollRequestStatus(reqId);
