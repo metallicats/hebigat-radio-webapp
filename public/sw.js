@@ -1,4 +1,4 @@
-const CACHE_NAME = "hebigat-radio-v5";
+const CACHE_NAME = "hebigat-radio-v7";
 const APP_SHELL = [
   "/",
   "/styles.css",
@@ -37,7 +37,11 @@ self.addEventListener("fetch", (event) => {
     url.origin !== self.location.origin ||
     url.pathname.startsWith("/api/") ||
     url.pathname.startsWith("/persona-avatar/") ||
-    url.pathname.startsWith("/stream.")
+    url.pathname.startsWith("/stream.") ||
+    url.pathname === "/irc" ||
+    url.pathname.startsWith("/irc/") ||
+    url.pathname === "/chat" ||
+    url.pathname.startsWith("/chat/")
   ) {
     return;
   }
