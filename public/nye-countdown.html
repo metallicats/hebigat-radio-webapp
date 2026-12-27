@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>New Year's Eve Pinoy Rock Roll Call — Hebigat Radio</title>
+  <meta name="description" content="Help us build the 2026 countdown. Drop your top 3 OPM Rock tracks before 31st of December 6PM on Hebigat Radio." />
+  <meta name="theme-color" content="#f3efe6" id="metaThemeColor" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Hebigat Radio" />
+
+  <!-- Open Graph / Facebook / Messenger -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Hebigat Radio" />
+  <meta property="og:url" content="https://radio.hebigat.com/nye-countdown" />
+  <meta property="og:title" content="New Year's Eve Pinoy Rock Roll Call — Hebigat Radio" />
+  <meta property="og:description" content="Help us build the 2026 countdown. Drop your #1, #2, and #3 OPM Rock tracks. Voting closes 31st of December 6PM." />
+  <meta property="og:image" content="https://radio.hebigat.com/images/nye-roll-call-og.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Hebigat Radio — OPM Rock Roll Call: Drop your #1 Pinoy Rock track of the year" />
+
+  <!-- Twitter / X -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="New Year's Eve Pinoy Rock Roll Call — Hebigat Radio" />
+  <meta name="twitter:description" content="Help us build the 2026 countdown. Voting closes 31st of December 6PM." />
+  <meta name="twitter:image" content="https://radio.hebigat.com/images/nye-roll-call-og.jpg" />
+
+  <link rel="canonical" href="https://radio.hebigat.com/nye-countdown" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" type="image/png" href="/images/favicon.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="/images/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..900;1,9..144,400..700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+  <style>
+    .nye-main {
+      position: relative;
+      z-index: 5;
+      padding: 28px 0 64px;
+    }
+
+    .nye-layout {
+      display: grid;
+      grid-template-columns: 340px minmax(0, 1fr);
+      gap: 32px;
+      align-items: start;
+    }
+
+    /* Poster Column */
+    .nye-poster-card {
+      border: 1.5px solid var(--ink);
+      background: var(--surface);
+      box-shadow: 6px 6px 0 color-mix(in srgb, var(--ink) 12%, transparent);
+      overflow: hidden;
+    }
+
+    .nye-poster-img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .nye-poster-meta {
+      padding: 14px 16px;
+      border-top: 1.5px solid var(--ink);
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .nye-deadline-tag {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--accent);
+    }
+
+    .nye-scoring-note {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    /* Ballot Card */
+    .nye-ballot-card {
+      border: 1.5px solid var(--ink);
+      background: var(--surface);
+      padding: 32px 30px;
+      box-shadow: 7px 7px 0 color-mix(in srgb, var(--ink) 10%, transparent);
+    }
+
+    .nye-kicker-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .nye-status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      border: 1.5px solid var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 4px 10px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+    }
+
+    .nye-ballot-count {
+      font-size: 10.5px;
+      letter-spacing: 0.14em;
+      color: var(--muted);
+    }
+
+    .nye-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.85rem, 4.4vw, 2.75rem);
+      font-weight: 900;
+      line-height: 1.06;
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+    }
+
+    .nye-subtitle {
+      font-size: 15px;
+      color: var(--muted);
+      line-height: 1.55;
+      margin-bottom: 24px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    /* Form Fields */
+    .nye-form {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .nye-field {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .nye-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .nye-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+
+    .nye-req-star {
+      color: var(--accent);
+    }
+
+    .nye-pts-badge {
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      padding: 2px 7px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--muted);
+    }
+
+    .nye-pts-badge.top {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .nye-input {
+      width: 100%;
+      min-height: 48px;
+      padding: 12px 14px;
+      border: 1.5px solid var(--ink);
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .nye-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .nye-input::placeholder {
+      color: var(--ink-faint);
+    }
+
+    /* Era Radio Cards */
+    .era-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .era-option {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 52px;
+      padding: 12px 14px;
+      border: 1.5px solid var(--line);
+      background: var(--bg);
+      cursor: pointer;
+      transition: border-color 0.15s, background-color 0.15s;
+      user-select: none;
+    }
+
+    .era-option:hover {
+      border-color: var(--ink);
+    }
+
+    .era-option input[type="radio"] {
+      accent-color: var(--accent);
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .era-option.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .era-text {
+      font-size: 13.5px;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    /* Honeypot (off-screen, invisible to real users) */
+    .hp-trap {
+      position: absolute;
+      left: -9999px;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .nye-error-box {
+      border: 1.5px solid var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 12px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+
+    .nye-submit-btn {
+      width: 100%;
+      min-height: 54px;
+      padding: 14px 20px;
+      border: 1.5px solid var(--accent);
+      background: var(--accent);
+      color: #fff;
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: filter 0.15s, transform 0.12s;
+    }
+
+    .nye-submit-btn:hover {
+      filter: brightness(0.94);
+      transform: translateY(-1px);
+    }
+
+    .nye-submit-btn:disabled {
+      opacity: 0.6;
+      cursor: wait;
+      transform: none;
+    }
+
+    /* Locked-In Confirmation & Results */
+    .ballot-locked-box {
+      border: 1.5px solid var(--ink);
+      background: var(--bg);
+      padding: 22px;
+      margin-bottom: 22px;
+    }
+
+    .locked-heading {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      font-weight: 900;
+      margin: 6px 0 12px;
+    }
+
+    .locked-picks {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .locked-picks li {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      padding: 8px 10px;
+      background: var(--surface);
+      border: 1px solid var(--soft-border);
+      font-size: 14px;
+    }
+
+    .locked-rank {
+      font-weight: 700;
+      color: var(--accent);
+      min-width: 32px;
+    }
+
+    .locked-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    /* Era Breakdown & Leaderboard */
+    .tally-block {
+      margin-top: 22px;
+      padding-top: 20px;
+      border-top: 1px solid var(--line);
+    }
+
+    .tally-heading {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .era-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .era-bar-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .era-bar-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+    }
+
+    .era-bar-track {
+      height: 8px;
+      background: var(--field);
+      border: 1px solid var(--soft-border);
+      overflow: hidden;
+    }
+
+    .era-bar-fill {
+      height: 100%;
+      background: var(--accent);
+      transition: width 0.5s ease;
+    }
+
+    .results-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .result-row {
+      display: grid;
+      grid-template-columns: 44px minmax(0, 1fr) auto;
+      gap: 12px;
+      align-items: center;
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+    }
+
+    .result-row.top3 {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .result-rank {
+      font-family: var(--font-display);
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: var(--accent);
+    }
+
+    .result-track {
+      font-weight: 700;
+      font-size: 14.5px;
+      line-height: 1.3;
+    }
+
+    .result-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .result-pts {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border: 1px solid var(--ink);
+      background: var(--surface);
+      white-space: nowrap;
+    }
+
+    /* Mini Live Player Ticker on NYE Page */
+    .nye-mini-bar {
+      border-top: 1px solid var(--soft-border);
+      background: color-mix(in srgb, var(--ink) 4%, var(--bg));
+      font-size: 10.5px;
+      letter-spacing: 0.13em;
+    }
+
+    .nye-mini-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 7px;
+      padding-bottom: 7px;
+      flex-wrap: wrap;
+    }
+
+    .nye-mini-np {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      color: var(--muted);
+    }
+
+    .nye-mini-np strong {
+      color: var(--ink);
+    }
+
+    @media (max-width: 900px) {
+      .nye-layout {
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+      .nye-poster-card {
+        display: grid;
+        grid-template-columns: 124px 1fr;
+        align-items: center;
+      }
+      .nye-poster-img {
+        height: 100%;
+        object-fit: cover;
+      }
+      .nye-poster-meta {
+        border-top: none;
+        border-left: 1.5px solid var(--ink);
+        height: 100%;
+        justify-content: center;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .nye-main {
+        padding: 18px 0 48px;
+      }
+      .nye-ballot-card {
+        padding: 22px 18px;
+      }
+      .era-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="container masthead-main">
+      <a href="/" class="brand-lockup">
+        <img src="/images/station-emblem.jpg" alt="Hebigat Radio Emblem" class="brand-emblem" />
+        <div>
+          <div class="brand-title">HEBIGAT RADIO</div>
+          <div class="brand-tagline mono">KEEPING THE NU 107 ROCK SPIRIT ALIVE.</div>
+        </div>
+      </a>
+
+      <div style="display:flex;align-items:center;gap:10px;">
+        <button type="button" class="masthead-tune-btn mono" id="miniTuneBtn">
+          <span class="live-dot"></span>
+          <span id="miniTuneLabel">TUNE IN · MP3</span>
+        </button>
+        <a href="/" class="util-btn mono" style="text-decoration:none;padding:9px 12px;">← LIVE RADIO</a>
+      </div>
+    </div>
+
+    <div class="nye-mini-bar">
+      <div class="container nye-mini-inner mono">
+        <div class="nye-mini-np">
+          <span class="on-air-tag">ON AIR</span>
+          <span id="miniNowPlaying">Tuning into Studio 18…</span>
+        </div>
+        <a href="/" class="ticker-app-link">FULL PLAYER &amp; LYRICS ↗</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="nye-main">
+    <div class="container nye-layout">
+      <!-- Left: Campaign Poster -->
+      <aside class="nye-poster-card">
+        <img
+          src="/images/nye-roll-call-poster.jpg"
+          alt="OPM Rock Roll Call — Drop your #1 Pinoy Rock track of the year on Hebigat Radio"
+          class="nye-poster-img"
+        />
+        <div class="nye-poster-meta">
+          <div class="nye-deadline-tag mono">CLOSES DEC 31 · 6:00 PM</div>
+          <div class="nye-scoring-note">
+            Weighted Roll Call scoring: <strong>#1 = 3 pts</strong> · <strong>#2 = 2 pts</strong> · <strong>#3 = 1 pt</strong>.
+          </div>
+        </div>
+      </aside>
+
+      <!-- Right: Ballot / Confirmation / Results -->
+      <section class="nye-ballot-card" aria-labelledby="nyePageTitle">
+        <div class="nye-kicker-row">
+          <span class="nye-status-badge mono" id="nyeStatusBadge">● VOTING OPEN · 2026 COUNTDOWN</span>
+          <span class="nye-ballot-count mono" id="nyeBallotCount">— BALLOTS CAST</span>
+        </div>
+
+        <h1 class="nye-title" id="nyePageTitle">New Year's Eve Pinoy Rock Roll Call</h1>
+        <p class="nye-subtitle" id="nyeSubtitle">
+          Help us build the 2026 countdown. Voting closes 31st of December 6PM.
+        </p>
+
+        <!-- VOTING FORM -->
+        <form id="nyeVoteForm" class="nye-form" novalidate>
+          <!-- Honeypot field -->
+          <div class="hp-trap" aria-hidden="true">
+            <label for="website">Website</label>
+            <input type="text" id="website" name="website" tabindex="-1" autocomplete="off" />
+          </div>
+
+          <div class="nye-field">
+            <div class="nye-label-row">
+              <label for="track1" class="nye-label mono">#1 OPM Rock Track <span class="nye-req-star">*</span></label>
+              <span class="nye-pts-badge top mono">3 PTS · REQUIRED</span>
+            </div>
+            <input
+              type="text"
+              id="track1"
+              name="track1"
+              class="nye-input"
+              maxlength="140"
+              placeholder="Artist – Song Title"
+              autocomplete="off"
+              required
+            />
+          </div>
+
+          <div class="nye-field">
+            <div class="nye-label-row">
+              <label for="track2" class="nye-label mono">#2 OPM Rock Track</label>
+              <span class="nye-pts-badge mono">2 PTS · OPTIONAL</span>
+            </div>
+            <input
+              type="text"
+              id="track2"
+              name="track2"
+              class="nye-input"
+              maxlength="140"
+              placeholder="Artist – Song Title"
+              autocomplete="off"
+            />
+          </div>
+
+          <div class="nye-field">
+            <div class="nye-label-row">
+              <label for="track3" class="nye-label mono">#3 OPM Rock Track</label>
+              <span class="nye-pts-badge mono">1 PT · OPTIONAL</span>
+            </div>
+            <input
+              type="text"
+              id="track3"
+              name="track3"
+              class="nye-input"
+              maxlength="140"
+              placeholder="Artist – Song Title"
+              autocomplete="off"
+            />
+          </div>
+
+          <fieldset class="nye-field" style="border:none;">
+            <div class="nye-label-row" style="margin-bottom:4px;">
+              <legend class="nye-label mono">Dominant Era <span class="nye-req-star">*</span></legend>
+              <span class="nye-pts-badge mono">PICK ONE</span>
+            </div>
+            <div class="era-grid" id="eraGrid">
+              <label class="era-option">
+                <input type="radio" name="era" value="90s Alt / Grunge" required />
+                <span class="era-text">90s Alt / Grunge</span>
+              </label>
+              <label class="era-option">
+                <input type="radio" name="era" value="2000s Pinoy Rock / Pop-Punk" required />
+                <span class="era-text">2000s Pinoy Rock / Pop-Punk</span>
+              </label>
+              <label class="era-option">
+                <input type="radio" name="era" value="Fresh Cut / New Indie" required />
+                <span class="era-text">Fresh Cut / New Indie</span>
+              </label>
+              <label class="era-option">
+                <input type="radio" name="era" value="Mix of Everything" required />
+                <span class="era-text">Mix of Everything</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <div id="nyeErrorBox" class="nye-error-box" role="alert" hidden></div>
+
+          <button type="submit" class="nye-submit-btn mono" id="nyeSubmitBtn">
+            <span>LOCK IN MY BALLOT</span>
+            <span aria-hidden="true">↗</span>
+          </button>
+        </form>
+
+        <!-- SUBMITTED CONFIRMATION STATE -->
+        <div id="nyeSubmittedView" hidden>
+          <div class="ballot-locked-box">
+            <div class="nye-deadline-tag mono">✓ BALLOT LOCKED IN · STUDIO 18</div>
+            <h2 class="locked-heading">Salamat! Your Pinoy Rock picks are in.</h2>
+            <ul class="locked-picks" id="lockedPicksList"></ul>
+            <div class="muted-copy mono" id="lockedEraNote" style="font-size:11.5px;"></div>
+
+            <div class="locked-actions mono">
+              <button type="button" class="util-btn mono" id="copyShareBtn" style="padding:9px 14px;">COPY SHARE LINK</button>
+              <a
+                href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fradio.hebigat.com%2Fnye-countdown"
+                target="_blank"
+                rel="noopener"
+                class="util-btn mono"
+                style="text-decoration:none;padding:9px 14px;"
+              >SHARE ON FACEBOOK ↗</a>
+              <a href="/" class="masthead-tune-btn mono" style="text-decoration:none;padding:9px 14px;">BACK TO LIVE STREAM</a>
+            </div>
+          </div>
+
+          <div class="tally-block" id="postVoteTally"></div>
+        </div>
+
+        <!-- RESULTS MODE (shown after voting closes or NYE_MODE=results) -->
+        <div id="nyeResultsView" hidden>
+          <div class="tally-block" style="margin-top:0;padding-top:0;border-top:none;">
+            <div class="tally-heading mono">2026 NYE PINOY ROCK ROLL CALL · OFFICIAL TALLY</div>
+            <div class="results-list" id="resultsLeaderboard"></div>
+          </div>
+          <div class="tally-block" id="resultsEraBlock"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer mono">
+    <div class="container footer-inner">
+      <span>HEBIGAT RADIO · RADIO.HEBIGAT.COM/NYE-COUNTDOWN</span>
+      <span>STUDIO 18 DUBLIN · KEEPING THE NU 107 ROCK SPIRIT ALIVE</span>
+    </div>
+  </footer>
+
+  <audio id="miniAudio" preload="none" playsinline webkit-playsinline></audio>
+  <script src="/nye-countdown.js"></script>
+</body>
+</html>

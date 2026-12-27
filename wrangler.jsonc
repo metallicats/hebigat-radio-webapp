@@ -8,6 +8,16 @@
     "binding": "ASSETS",
     "run_worker_first": true
   },
+  "kv_namespaces": [
+    {
+      "binding": "NYE_VOTES",
+      "id": "8add8a2c6f3145478f627f6c6c8879e0"
+    }
+  ],
+  "vars": {
+    "NYE_MODE": "voting",
+    "NYE_CLOSES_AT": "2026-12-31T18:00:00Z"
+  },
   "routes": [
     {
       "pattern": "radio.hebigat.com",

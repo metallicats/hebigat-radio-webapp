@@ -260,6 +260,79 @@ button, input, textarea {
   color: var(--accent);
 }
 
+.main-nav a.nav-nye-link {
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  background: var(--accent-soft);
+  padding: 4px 9px;
+}
+
+.main-nav a.nav-nye-link:hover {
+  background: var(--accent);
+  color: #fff;
+}
+
+/* Temporary Homepage NYE Countdown Featured Card */
+.nye-promo-section {
+  padding: 24px 0 0;
+}
+
+.nye-promo-card {
+  border: 1.5px solid var(--ink);
+  background: var(--surface);
+  padding: 18px 22px;
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr) auto;
+  gap: 20px;
+  align-items: center;
+  box-shadow: 5px 5px 0 color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+.nye-promo-thumb {
+  width: 74px;
+  height: 98px;
+  object-fit: cover;
+  border: 1px solid var(--ink);
+  display: block;
+}
+
+.nye-promo-copy h2 {
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  font-weight: 900;
+  line-height: 1.12;
+  margin: 2px 0 6px;
+}
+
+.nye-promo-copy p {
+  font-size: 13.5px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.nye-promo-cta {
+  width: auto;
+  text-decoration: none;
+  white-space: nowrap;
+  padding: 13px 18px;
+}
+
+@media (max-width: 760px) {
+  .nye-promo-card {
+    grid-template-columns: 64px minmax(0, 1fr);
+    gap: 14px;
+    padding: 16px;
+  }
+  .nye-promo-thumb {
+    width: 64px;
+    height: 86px;
+  }
+  .nye-promo-cta {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+}
+
 .masthead-tune-btn {
   display: inline-flex;
   align-items: center;
@@ -1734,5 +1807,162 @@ button, input, textarea {
   }
   .two-col-choices {
     grid-template-columns: 1fr;
+  }
+}
+
+/* ==========================================================================
+   LIVE IRC LISTENER LOUNGE (#hebigat)
+   ========================================================================== */
+.irc-chat-section {
+  padding: 8px 0 28px;
+  position: relative;
+  z-index: 2;
+}
+
+.irc-chat-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.irc-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.irc-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.irc-status-pill {
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  padding: 5px 10px;
+  border: 1px solid var(--line);
+  background: var(--field);
+  color: var(--muted);
+}
+
+.irc-status-pill.connected {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.irc-cmd-hints {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 11.5px;
+  color: var(--muted);
+  padding: 8px 12px;
+  border: 1px dashed var(--line);
+  background: var(--field);
+}
+
+.irc-cmd-hints code,
+.irc-cmd-btn {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--surface-border);
+  padding: 3px 8px;
+}
+
+.irc-cmd-btn {
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.irc-cmd-btn:hover,
+.irc-cmd-btn:focus-visible {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
+  outline: none;
+}
+
+.irc-audio-note {
+  color: var(--accent-2);
+}
+
+.irc-join-gate {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px;
+  border: 1px solid var(--surface-border);
+  background: var(--field);
+}
+
+.irc-join-form {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.irc-nick-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1 1 220px;
+}
+
+.irc-nick-input {
+  width: 100%;
+  padding: 11px 12px;
+  border: 1.5px solid var(--ink);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 13.5px;
+  outline: none;
+}
+
+.irc-nick-input:focus {
+  border-color: var(--accent);
+}
+
+.irc-join-btn {
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 0 20px;
+}
+
+.irc-gate-note code {
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.irc-frame-wrap {
+  width: 100%;
+  border: 1.5px solid var(--ink);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.irc-iframe {
+  display: block;
+  width: 100%;
+  height: 520px;
+  border: 0;
+  background: #ffffff;
+}
+
+@media (max-width: 760px) {
+  .irc-iframe {
+    height: 460px;
+  }
+  .irc-join-btn {
+    width: 100%;
+    justify-content: center;
   }
 }

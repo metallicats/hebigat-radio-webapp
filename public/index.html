@@ -66,6 +66,8 @@
 
       <nav class="main-nav mono" aria-label="Section links">
         <a href="#stage">ON AIR</a>
+        <a href="/nye-countdown" class="nav-nye-link nye-vote-link">VOTE NYE COUNTDOWN</a>
+        <a href="#live-chat">LIVE CHAT</a>
         <a href="#request-desk">REQUEST</a>
         <a href="#schedule-desk">SCHEDULE</a>
         <a href="#spin-log">SPIN LOG</a>
@@ -87,7 +89,9 @@
           <span class="ticker-dj" id="topbarDjName">WITH MARIANNE</span>
         </div>
         <div class="ticker-right ticker-apps">
-          <a href="/android" class="ticker-app-link primary">ANDROID APP ↗</a>
+          <a href="/nye-countdown" class="ticker-app-link primary nye-vote-link">VOTE NYE COUNTDOWN ↗</a>
+          <span class="sep">·</span>
+          <a href="/android" class="ticker-app-link">ANDROID APP ↗</a>
           <span class="sep">·</span>
           <a href="/ios" class="ticker-app-link">iOS APP <span class="soon-pill">SOON</span></a>
         </div>
@@ -233,6 +237,92 @@
             <div class="upnext-inline-panel" id="upNextInline" hidden></div>
           </div>
         </div>
+      </div>
+    </section>
+
+    <!-- TEMPORARY FEATURED PROMO: NYE OPM ROCK ROLL CALL -->
+    <section class="nye-promo-section" aria-label="New Year's Eve Pinoy Rock Roll Call">
+      <div class="container">
+        <article class="nye-promo-card">
+          <img
+            src="/images/nye-roll-call-poster.jpg"
+            alt="OPM Rock Roll Call — Drop your #1 Pinoy Rock track of the year"
+            class="nye-promo-thumb"
+          />
+          <div class="nye-promo-copy">
+            <div class="card-kicker mono vermilion">● VOTING OPEN · CLOSES DEC 31 AT 6:00 PM</div>
+            <h2>New Year's Eve Pinoy Rock Roll Call</h2>
+            <p>Help us build the 2026 countdown. Drop your top 3 OPM Rock tracks and rep your dominant era.</p>
+          </div>
+          <a href="/nye-countdown" class="btn-vermilion mono nye-promo-cta nye-vote-link">
+            <span>VOTE NYE COUNTDOWN</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+        </article>
+      </div>
+    </section>
+
+    <!-- SECTION 1.5: LIVE IRC LISTENER LOUNGE (#hebigat) -->
+    <section class="irc-chat-section" id="live-chat">
+      <div class="container">
+        <article class="desk-card irc-chat-card">
+          <div class="irc-card-head">
+            <div>
+              <div class="card-kicker mono vermilion">● LIVE LISTENER LOUNGE · #HEBIGAT</div>
+              <h2>Studio 18 Live IRC Chat</h2>
+            </div>
+
+            <div class="irc-head-actions mono">
+              <span class="irc-status-pill" id="ircStatusPill">READY · GUEST ACCESS</span>
+              <button type="button" class="stamp-btn mono" id="ircDisconnectBtn" hidden>LEAVE CHAT</button>
+            </div>
+          </div>
+
+          <div class="irc-cmd-hints mono">
+            <span>BOT COMMANDS:</span>
+            <button type="button" class="irc-cmd-btn mono" data-irc-cmd="!request " title="Insert !request into chat">!request &lt;song - artist&gt;</button>
+            <span>·</span>
+            <button type="button" class="irc-cmd-btn mono" data-irc-cmd="!shoutout " title="Insert !shoutout into chat">!shoutout &lt;your message&gt;</button>
+            <span class="irc-audio-note">· STREAM PLAYS UNINTERRUPTED</span>
+          </div>
+
+          <!-- One-click Guest Entry Gate -->
+          <div class="irc-join-gate" id="ircJoinGate">
+            <form id="ircJoinForm" class="irc-join-form">
+              <div class="irc-nick-wrap">
+                <label for="ircNickInput" class="mono muted-sm">CHOOSE A HANDLE (OPTIONAL)</label>
+                <input
+                  type="text"
+                  id="ircNickInput"
+                  class="irc-nick-input mono"
+                  maxlength="24"
+                  autocomplete="off"
+                  spellcheck="false"
+                  placeholder="Listener_90s"
+                />
+              </div>
+              <button type="submit" class="btn-vermilion mono irc-join-btn" id="ircJoinBtn">
+                <span>JOIN #HEBIGAT LIVE CHAT</span>
+                <span>↗</span>
+              </button>
+            </form>
+            <p class="muted-copy irc-gate-note">
+              One-click guest entry via encrypted WebSocket (<code>wss://radio.hebigat.com/irc/</code>). No signup required — your FLAC/MP3 stream keeps spinning while you chat.
+            </p>
+          </div>
+
+          <!-- Embedded Self-Hosted Gamja IRC Client -->
+          <div class="irc-frame-wrap" id="ircFrameWrap" hidden>
+            <iframe
+              id="ircChatIframe"
+              class="irc-iframe"
+              title="Hebigat Radio Live IRC Chat (#hebigat)"
+              loading="lazy"
+              referrerpolicy="same-origin"
+              sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
+            ></iframe>
+          </div>
+        </article>
       </div>
     </section>
 

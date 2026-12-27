@@ -1332,6 +1332,98 @@
     }
   }
 
+  function initLiveChat() {
+    const form = $("ircJoinForm");
+    const nickInput = $("ircNickInput");
+    const joinGate = $("ircJoinGate");
+    const frameWrap = $("ircFrameWrap");
+    const iframe = $("ircChatIframe");
+    const statusPill = $("ircStatusPill");
+    const disconnectBtn = $("ircDisconnectBtn");
+    if (!form || !iframe) return;
+
+    const savedNick = localStorage.getItem("hebigat-irc-nick") || "";
+    if (savedNick && nickInput) {
+      nickInput.value = savedNick;
+    }
+
+    function sanitizeNick(raw) {
+      let n = (raw || "").trim().replace(/[^A-Za-z0-9_\-\[\]\\`^{}]/g, "");
+      if (!n || !/^[A-Za-z_\-\[\]\\`^{}]/.test(n)) {
+        n = "Hebigat" + Math.floor(1000 + Math.random() * 9000);
+      }
+      return n.slice(0, 24);
+    }
+
+    let pendingCmd = null;
+    let isConnected = false;
+
+    function sendCmdToIframe(cmd) {
+      if (!iframe.contentWindow) return;
+      iframe.contentWindow.postMessage(
+        { type: "hebigat-insert-cmd", cmd },
+        window.location.origin
+      );
+    }
+
+    function connectChat(rawNick) {
+      const nick = sanitizeNick(rawNick);
+      localStorage.setItem("hebigat-irc-nick", nick);
+      if (nickInput) nickInput.value = nick;
+
+      const params = new URLSearchParams();
+      params.set("nick", nick);
+      params.set("autojoin", "#hebigat");
+      iframe.src = `/chat/?${params.toString()}#hebigat`;
+
+      isConnected = true;
+      joinGate.hidden = true;
+      frameWrap.hidden = false;
+      disconnectBtn.hidden = false;
+      statusPill.textContent = `CONNECTED AS ${nick.toUpperCase()} · #HEBIGAT`;
+      statusPill.classList.add("connected");
+    }
+
+    iframe.addEventListener("load", () => {
+      if (pendingCmd && isConnected) {
+        const cmd = pendingCmd;
+        pendingCmd = null;
+        setTimeout(() => sendCmdToIframe(cmd), 1200);
+      }
+    });
+
+    document.querySelectorAll("[data-irc-cmd]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const cmd = btn.getAttribute("data-irc-cmd") || "";
+        if (!cmd) return;
+        if (!isConnected) {
+          pendingCmd = cmd;
+          connectChat(nickInput ? nickInput.value : "");
+        } else {
+          sendCmdToIframe(cmd);
+        }
+      });
+    });
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      connectChat(nickInput ? nickInput.value : "");
+    });
+
+    if (disconnectBtn) {
+      disconnectBtn.addEventListener("click", () => {
+        isConnected = false;
+        pendingCmd = null;
+        iframe.src = "about:blank";
+        frameWrap.hidden = true;
+        joinGate.hidden = false;
+        disconnectBtn.hidden = true;
+        statusPill.textContent = "READY · GUEST ACCESS";
+        statusPill.classList.remove("connected");
+      });
+    }
+  }
+
   function init() {
     configureAudioSession();
     initPWA();
@@ -1342,6 +1434,15 @@
     updateStreamUI();
     renderWireChips();
     bindEvents();
+    initLiveChat();
+    document.querySelectorAll(".nye-vote-link").forEach((link) => {
+      link.addEventListener("click", (e) => {
+        if (state.tunedIn) {
+          e.preventDefault();
+          window.open(link.href, "_blank", "noopener");
+        }
+      });
+    });
     updateClocks();
 
     pollCoreData();
