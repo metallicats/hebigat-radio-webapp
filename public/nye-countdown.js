@@ -102,11 +102,11 @@
     } catch {}
   }
 
-  // Render Era Breakdown bars
+  // Render Era Breakdown bars (percentages only — no raw ballot count exposed publicly)
   function renderEraBarsHtml(eraBreakdown, totalBallots) {
     const total = Math.max(1, totalBallots || 0);
     return `
-      <div class="tally-heading mono">DOMINANT ERA BREAKDOWN (${totalBallots || 0} BALLOTS)</div>
+      <div class="tally-heading mono">DOMINANT ERA BREAKDOWN</div>
       <div class="era-bars">
         ${ALLOWED_ERAS.map((era) => {
           const count = Number(eraBreakdown?.[era] || 0);
@@ -115,7 +115,7 @@
             <div class="era-bar-row">
               <div class="era-bar-meta">
                 <span>${esc(era)}</span>
-                <span class="mono" style="color:var(--muted);">${pct}% (${count})</span>
+                <span class="mono" style="color:var(--muted);">${pct}%</span>
               </div>
               <div class="era-bar-track">
                 <div class="era-bar-fill" style="width:${pct}%"></div>
@@ -185,7 +185,6 @@
     $("lockedEraNote").textContent = `DOMINANT ERA: ${String(ballot.era || "").toUpperCase()}`;
 
     if (summary) {
-      $("nyeBallotCount").textContent = `${summary.totalBallots || 0} BALLOTS CAST`;
       $("postVoteTally").innerHTML = renderEraBarsHtml(summary.eraBreakdown, summary.totalBallots);
     }
   }
@@ -208,7 +207,6 @@
       const res = await fetch("/api/nye-countdown/status", { cache: "no-store" });
       if (!res.ok) return;
       const data = await res.json();
-      $("nyeBallotCount").textContent = `${data.totalBallots || 0} BALLOTS CAST`;
 
       if (data.mode === "results" || forceResults) {
         renderResultsMode(data);

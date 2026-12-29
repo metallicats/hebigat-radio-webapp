@@ -292,20 +292,308 @@ async function handleNyeApi(request, env, url, clientIp) {
     );
   }
 
-  // GET /api/nye-countdown/admin/tally (Protected by NYE_ADMIN_KEY secret)
+function timingSafeEqual(a, b) {
+  const aa = new TextEncoder().encode(String(a || ""));
+  const bb = new TextEncoder().encode(String(b || ""));
+  if (aa.length !== bb.length) return false;
+  let diff = 0;
+  for (let i = 0; i < aa.length; i++) {
+    diff |= aa[i] ^ bb[i];
+  }
+  return diff === 0;
+}
+
+function isAuthorizedAdmin(request, env, url) {
+  const expectedUser = env.NYE_ADMIN_USER;
+  const expectedPass = env.NYE_ADMIN_PASS;
+  const adminKey = env.NYE_ADMIN_KEY;
+  const authHeader = request.headers.get("Authorization") || "";
+
+  // 1. HTTP Basic Auth (username + password)
+  if (expectedUser && expectedPass && authHeader.startsWith("Basic ")) {
+    try {
+      const decoded = atob(authHeader.slice(6).trim());
+      const colonIdx = decoded.indexOf(":");
+      if (colonIdx !== -1) {
+        const user = decoded.slice(0, colonIdx);
+        const pass = decoded.slice(colonIdx + 1);
+        if (timingSafeEqual(user, expectedUser) && timingSafeEqual(pass, expectedPass)) {
+          return true;
+        }
+      }
+    } catch {
+      // malformed basic auth
+    }
+  }
+
+  // 2. Bearer token or ?key= fallback for API/scripts
+  if (adminKey) {
+    const bearer = authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : "";
+    const queryKey = url.searchParams.get("key") || "";
+    if ((bearer && timingSafeEqual(bearer, adminKey)) || (queryKey && timingSafeEqual(queryKey, adminKey))) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
+function unauthorizedBasicResponse() {
+  return new Response("Unauthorized — Admin credentials required.", {
+    status: 401,
+    headers: {
+      "WWW-Authenticate": 'Basic realm="Hebigat Radio NYE Admin", charset="UTF-8"',
+      "Content-Type": "text/plain; charset=utf-8",
+      "Cache-Control": "no-store",
+      "X-Robots-Tag": "noindex, nofollow"
+    }
+  });
+}
+
+function renderAdminDashboardHtml() {
+  return `<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>NYE Roll Call Live Admin — Hebigat Radio</title>
+  <link rel="icon" type="image/png" href="/images/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700..900&family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+  <style>
+    .adm-wrap { position: relative; z-index: 5; padding: 28px 0 64px; }
+    .adm-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 22px; }
+    .adm-title { font-family: var(--font-display); font-size: clamp(1.7rem, 3.6vw, 2.4rem); font-weight: 900; line-height: 1.08; }
+    .adm-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .adm-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 24px; }
+    .stat-card { border: 1.5px solid var(--ink); background: var(--surface); padding: 16px 18px; }
+    .stat-label { font-size: 10px; letter-spacing: 0.14em; color: var(--muted); text-transform: uppercase; }
+    .stat-val { font-family: var(--font-display); font-size: 2rem; font-weight: 900; line-height: 1.1; margin-top: 4px; }
+    .stat-val.accent { color: var(--accent); }
+    .adm-grid { display: grid; grid-template-columns: 1.45fr 1fr; gap: 22px; margin-bottom: 24px; align-items: start; }
+    .adm-panel { border: 1.5px solid var(--ink); background: var(--surface); padding: 22px; box-shadow: 5px 5px 0 color-mix(in srgb, var(--ink) 8%, transparent); }
+    .adm-panel h2 { font-family: var(--font-display); font-size: 1.35rem; font-weight: 800; margin-bottom: 14px; }
+    .adm-table-wrap { overflow-x: auto; }
+    table.adm-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    .adm-table th { text-align: left; font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.13em; text-transform: uppercase; color: var(--muted); padding: 8px 10px; border-bottom: 1.5px solid var(--ink); white-space: nowrap; }
+    .adm-table td { padding: 10px; border-bottom: 1px solid var(--soft-border); vertical-align: top; }
+    .adm-table tr.top3 td { background: var(--accent-soft); }
+    .adm-rank { font-family: var(--font-display); font-weight: 900; color: var(--accent); font-size: 1.05rem; }
+    .adm-pts { font-family: var(--font-mono); font-weight: 700; }
+    .era-bars { display: flex; flex-direction: column; gap: 12px; }
+    .era-bar-meta { display: flex; justify-content: space-between; font-size: 12.5px; margin-bottom: 4px; }
+    .era-bar-track { height: 9px; background: var(--field); border: 1px solid var(--soft-border); }
+    .era-bar-fill { height: 100%; background: var(--accent); transition: width 0.4s ease; }
+    .live-pill { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--accent); background: var(--accent-soft); color: var(--accent); padding: 5px 10px; font-size: 10px; font-weight: 700; letter-spacing: 0.14em; }
+    .live-pill-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); animation: pulseDot 1.4s infinite; }
+    @media (max-width: 960px) { .adm-stats { grid-template-columns: repeat(2, 1fr); } .adm-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 560px) { .adm-stats { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="container masthead-main">
+      <a href="/" class="brand-lockup">
+        <img src="/images/station-emblem.jpg" alt="Hebigat Radio" class="brand-emblem" />
+        <div>
+          <div class="brand-title">HEBIGAT RADIO · ADMIN</div>
+          <div class="brand-tagline mono">NYE 2026 PINOY ROCK ROLL CALL · LIVE TALLY</div>
+        </div>
+      </a>
+      <div class="adm-actions mono">
+        <span class="live-pill"><span class="live-pill-dot"></span><span id="livePulseText">LIVE · 5S REFRESH</span></span>
+        <button type="button" class="util-btn mono" id="refreshBtn" style="padding:8px 12px;">↻ REFRESH</button>
+        <a href="/nye-countdown" class="util-btn mono" style="text-decoration:none;padding:8px 12px;">PUBLIC BALLOT ↗</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="adm-wrap">
+    <div class="container">
+      <div class="adm-head">
+        <div>
+          <div class="card-kicker mono vermilion">PROTECTED HOST DASHBOARD</div>
+          <h1 class="adm-title">NYE Countdown Live Results</h1>
+        </div>
+        <div class="adm-actions mono">
+          <a href="/api/nye-countdown/admin/tally?format=csv" class="btn-vermilion mono" style="width:auto;padding:10px 15px;text-decoration:none;">DOWNLOAD TALLY CSV ↓</a>
+          <a href="/api/nye-countdown/admin/tally?format=ballots-csv" class="util-btn mono" style="padding:10px 14px;text-decoration:none;">RAW BALLOTS CSV ↓</a>
+        </div>
+      </div>
+
+      <section class="adm-stats">
+        <div class="stat-card">
+          <div class="stat-label mono">Total Ballots</div>
+          <div class="stat-val accent" id="statBallots">—</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label mono">Unique Track Entries</div>
+          <div class="stat-val" id="statTracks">—</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label mono">Survey Mode</div>
+          <div class="stat-val" id="statMode" style="font-size:1.35rem;padding-top:6px;">—</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label mono">Last Synced</div>
+          <div class="stat-val mono" id="statUpdated" style="font-size:1.1rem;padding-top:10px;">—</div>
+        </div>
+      </section>
+
+      <div class="adm-grid">
+        <section class="adm-panel">
+          <h2>Weighted Leaderboard (#1=3pts · #2=2pts · #3=1pt)</h2>
+          <div class="adm-table-wrap">
+            <table class="adm-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Track</th>
+                  <th>Pts</th>
+                  <th>#1</th>
+                  <th>#2</th>
+                  <th>#3</th>
+                  <th>Total</th>
+                </tr>
+              </thead>
+              <tbody id="leaderboardBody">
+                <tr><td colspan="7" class="muted-copy">Loading live tally…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="adm-panel">
+          <h2>Dominant Era Breakdown</h2>
+          <div class="era-bars" id="eraBars"></div>
+        </section>
+      </div>
+
+      <section class="adm-panel">
+        <h2>All Submitted Ballots (Newest First)</h2>
+        <div class="adm-table-wrap">
+          <table class="adm-table">
+            <thead>
+              <tr>
+                <th>Time (Local)</th>
+                <th>#1 Track (3pt)</th>
+                <th>#2 Track (2pt)</th>
+                <th>#3 Track (1pt)</th>
+                <th>Dominant Era</th>
+              </tr>
+            </thead>
+            <tbody id="ballotsBody">
+              <tr><td colspan="5" class="muted-copy">Loading ballots…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const ERAS = ["90s Alt / Grunge", "2000s Pinoy Rock / Pop-Punk", "Fresh Cut / New Indie", "Mix of Everything"];
+    const esc = (s) => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+
+    async function loadTally() {
+      try {
+        const res = await fetch("/api/nye-countdown/admin/tally", { cache: "no-store", credentials: "same-origin" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+
+        document.getElementById("statBallots").textContent = data.totalBallots ?? 0;
+        document.getElementById("statTracks").textContent = (data.tracks || []).length;
+        document.getElementById("statMode").textContent = String(data.mode || "voting").toUpperCase();
+        document.getElementById("statUpdated").textContent = new Date().toLocaleTimeString();
+
+        const lb = document.getElementById("leaderboardBody");
+        const tracks = data.tracks || [];
+        if (tracks.length === 0) {
+          lb.innerHTML = '<tr><td colspan="7" class="muted-copy">No votes yet.</td></tr>';
+        } else {
+          lb.innerHTML = tracks.map((t, idx) =>
+            '<tr class="' + (idx < 3 ? 'top3' : '') + '">' +
+              '<td class="adm-rank">#' + (idx + 1) + '</td>' +
+              '<td><strong>' + esc(t.track) + '</strong></td>' +
+              '<td class="adm-pts">' + t.points + '</td>' +
+              '<td class="mono">' + t.first + '</td>' +
+              '<td class="mono">' + t.second + '</td>' +
+              '<td class="mono">' + t.third + '</td>' +
+              '<td class="mono">' + t.mentions + '</td>' +
+            '</tr>'
+          ).join("");
+        }
+
+        const total = Math.max(1, data.totalBallots || 0);
+        document.getElementById("eraBars").innerHTML = ERAS.map((era) => {
+          const cnt = Number(data.eraBreakdown?.[era] || 0);
+          const pct = data.totalBallots > 0 ? Math.round((cnt / total) * 100) : 0;
+          return '<div>' +
+            '<div class="era-bar-meta"><span><strong>' + esc(era) + '</strong></span><span class="mono">' + pct + '% (' + cnt + ')</span></div>' +
+            '<div class="era-bar-track"><div class="era-bar-fill" style="width:' + pct + '%"></div></div>' +
+          '</div>';
+        }).join("");
+
+        const bb = document.getElementById("ballotsBody");
+        const ballots = [...(data.ballots || [])].reverse();
+        if (ballots.length === 0) {
+          bb.innerHTML = '<tr><td colspan="5" class="muted-copy">No ballots submitted yet.</td></tr>';
+        } else {
+          bb.innerHTML = ballots.map((b) =>
+            '<tr>' +
+              '<td class="mono" style="white-space:nowrap;font-size:11.5px;color:var(--muted);">' + esc(b.createdAt ? new Date(b.createdAt).toLocaleString() : "") + '</td>' +
+              '<td><strong>' + esc(b.track1) + '</strong></td>' +
+              '<td>' + esc(b.track2 || "—") + '</td>' +
+              '<td>' + esc(b.track3 || "—") + '</td>' +
+              '<td class="mono" style="font-size:11.5px;">' + esc(b.era) + '</td>' +
+            '</tr>'
+          ).join("");
+        }
+      } catch (err) {
+        document.getElementById("livePulseText").textContent = "SYNC ERROR · RETRYING";
+      }
+    }
+
+    document.getElementById("refreshBtn").addEventListener("click", loadTally);
+    loadTally();
+    setInterval(() => { if (!document.hidden) loadTally(); }, 5000);
+  </script>
+</body>
+</html>`;
+}
+
+  // GET /nye-admin (Password-protected real-time admin dashboard)
+  if (
+    (pathname === "/nye-admin" || pathname === "/nye-admin/" || pathname === "/nye-admin.html") &&
+    request.method === "GET"
+  ) {
+    if (!isAuthorizedAdmin(request, env, url)) {
+      return unauthorizedBasicResponse();
+    }
+    return new Response(renderAdminDashboardHtml(), {
+      status: 200,
+      headers: {
+        "Content-Type": "text/html; charset=utf-8",
+        "Cache-Control": "no-store",
+        "X-Robots-Tag": "noindex, nofollow",
+        "Content-Security-Policy": "frame-ancestors 'self' https://radio.hebigat.com;"
+      }
+    });
+  }
+
+  // GET /api/nye-countdown/admin/tally (Protected by Basic Auth or NYE_ADMIN_KEY secret)
   if (pathname === "/api/nye-countdown/admin/tally" && request.method === "GET") {
-    const adminKey = env.NYE_ADMIN_KEY;
-    if (!adminKey) {
+    if (!env.NYE_ADMIN_USER && !env.NYE_ADMIN_PASS && !env.NYE_ADMIN_KEY) {
       return jsonResponse(
-        { ok: false, error: "NYE_ADMIN_KEY secret is not set. Run: npx wrangler secret put NYE_ADMIN_KEY" },
+        { ok: false, error: "Admin credentials are not configured." },
         503
       );
     }
-    const authHeader = request.headers.get("Authorization") || "";
-    const bearer = authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : "";
-    const queryKey = url.searchParams.get("key") || "";
-    if (bearer !== adminKey && queryKey !== adminKey) {
-      return jsonResponse({ ok: false, error: "Unauthorized" }, 401);
+    if (!isAuthorizedAdmin(request, env, url)) {
+      return unauthorizedBasicResponse();
     }
 
     if (!kv) {
@@ -363,6 +651,7 @@ async function handleNyeApi(request, env, url, clientIp) {
       totalBallots: summary.totalBallots,
       eraBreakdown: summary.eraBreakdown,
       tracks: ranked,
+      ballots,
       updatedAt: summary.updatedAt
     });
   }
@@ -392,8 +681,13 @@ export default {
       (request.headers.get("X-Forwarded-For") || "").split(",")[0].trim() ||
       "";
 
-    // NYE OPM Rock Countdown API (handled locally on Worker + KV)
-    if (pathname.startsWith("/api/nye-countdown/")) {
+    // NYE OPM Rock Countdown API & Protected Admin Page (handled locally on Worker + KV)
+    if (
+      pathname.startsWith("/api/nye-countdown/") ||
+      pathname === "/nye-admin" ||
+      pathname === "/nye-admin/" ||
+      pathname === "/nye-admin.html"
+    ) {
       return handleNyeApi(request, env, url, clientIp);
     }
 
