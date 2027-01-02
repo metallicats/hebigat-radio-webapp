@@ -1435,14 +1435,6 @@
     renderWireChips();
     bindEvents();
     initLiveChat();
-    document.querySelectorAll(".nye-vote-link").forEach((link) => {
-      link.addEventListener("click", (e) => {
-        if (state.tunedIn) {
-          e.preventDefault();
-          window.open(link.href, "_blank", "noopener");
-        }
-      });
-    });
     updateClocks();
 
     pollCoreData();
